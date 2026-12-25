@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Story Hub By Deepak</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101116;color:white;font-family:Arial,sans-serif}
+header{background:linear-gradient(120deg,#f05a00,#a92300);padding:22px 15px}header h1{margin:0;font-size:25px}header p{margin:7px 0 0}
+nav{display:flex;gap:10px;overflow:auto;padding:12px;background:#1b1c24}
+button{border:0;border-radius:9px;padding:11px 15px;background:#ff6900;color:white;font-weight:bold;cursor:pointer}
+input,select{padding:12px;border-radius:8px;border:1px solid #444;background:#20212a;color:white;width:100%;margin:7px 0}
+main{padding:15px;max-width:900px;margin:auto}h2{font-size:20px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card{background:#20212a;border-radius:12px;overflow:hidden;border:1px solid #343540}
+.cover{height:115px;background:linear-gradient(135deg,#542000,#e85c00);display:grid;place-items:center;font-size:42px}
+.info{padding:11px}.info h3{margin:3px 0 8px;font-size:16px}.small{font-size:12px;color:#bbb}
+.tag{font-size:11px;color:#ffb36b}.card button{width:100%;margin-top:9px}
+section{margin:20px 0}.panel{background:#20212a;padding:15px;border-radius:12px;margin:12px 0}
+.hidden{display:none}footer{text-align:center;color:#aaa;padding:25px}audio{width:100%;margin-top:10px}
+@media(min-width:650px){.grid{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header><h1>🎧 Story Hub By Deepak</h1><p>आपकी पसंदीदा कहानियाँ, आपकी अपनी भाषा में</p></header>
+<nav>
+<button onclick="showPage('home')">Home</button><button onclick="showPage('premium')">Premium</button>
+<button onclick="showPage('plans')">Membership</button><button onclick="showPage('admin')">Admin</button>
+</nav>
+<main>
+<div id="home"><h2>🔥 सभी कहानियाँ</h2>
+<input id="search" placeholder="कहानी खोजें..." oninput="render()">
+<select id="language" onchange="render()"><option value="">सभी भाषाएँ</option>
+<option>Hindi</option><option>English</option><option>Tamil</option><option>Telugu</option><option>Bengali</option><option>Marathi</option><option>Gujarati</option><option>Kannada</option><option>Malayalam</option><option>Punjabi</option><option>Urdu</option><option>Assamese</option><option>Odia</option><option>Nepali</option></select>
+<div class="grid" id="stories"></div></div>
+<div id="premium" class="hidden"><h2>👑 Premium Stories</h2><p>Premium कहानियाँ सुनने के लिए Membership लें।</p><div class="grid" id="premiumStories"></div></div>
+<div id="plans" class="hidden"><h2>👑 Membership Plans</h2>
+<div class="panel">30 दिन — ₹99</div><div class="panel">90 दिन — ₹249</div><div class="panel">180 दिन — ₹449</div><div class="panel">365 दिन — ₹799</div>
+<p class="small">भुगतान सुविधा अभी जोड़ी जानी बाकी है।</p></div>
+<div id="admin" class="hidden"><h2>🔐 Admin Upload Demo</h2><div class="panel">
+<label>कहानी का नाम</label><input id="title" placeholder="कहानी का नाम">
+<label>भाषा</label><select id="lang"><option>Hindi</option><option>English</option><option>Tamil</option><option>Telugu</option><option>Bengali</option><option>Marathi</option><option>Gujarati</option><option>Kannada</option><option>Malayalam</option><option>Punjabi</option><option>Urdu</option><option>Assamese</option><option>Odia</option><option>Nepali</option></select>
+<label>कहानी का कवर</label><input id="cover" type="file" accept="image/*">
+<label>MP3 Audio</label><input id="audio" type="file" accept="audio/*">
+<label>Episode का नाम</label><input id="episode" placeholder="Episode 1">
+<label>Access</label><select id="access"><option>Free</option><option>Premium</option></select>
+<button onclick="addStory()">कहानी जोड़ें</button>
+<p class="small">यह अभी Demo है। असली सुरक्षित Admin Login और स्थायी Upload के लिए Backend चाहिए।</p>
+</div></div>
+<div class="panel" id="playerBox"><h3 id="playing">🎵 Audio Player</h3><audio id="player" controls></audio><p class="small">अपनी कहानी चुनकर Audio सुनें।</p></div>
+</main><footer>© Story Hub By Deepak | All Rights Reserved</footer>
+<script>
+let data=[
+{name:"महागाथा",lang:"Hindi",type:"Free",episode:"Episode 1"},
+{name:"Brahmyodha The Destroyer",lang:"Hindi",type:"Premium",episode:"Episode 1"},
+{name:"Divine Romance System",lang:"English",type:"Premium",episode:"Episode 1"},
+{name:"The Warrior",lang:"English",type:"Free",episode:"Episode 1"},
+{name:"प्रेम कहानी",lang:"Hindi",type:"Free",episode:"Episode 1"},
+{name:"Mystery World",lang:"Tamil",type:"Premium",episode:"Episode 1"}
+];
+function safe(x){return String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function card(s){return `<div class="card"><div class="cover">📖</div><div class="info"><h3>${safe(s.name)}</h3><div class="tag">${safe(s.lang)} • ${safe(s.type)}</div><p class="small">${safe(s.episode)}</p><button onclick="listen('${encodeURIComponent(s.name)}','${s.type}')">Open Story</button></div></div>`;}
+function render(){let q=document.getElementById('search').value.toLowerCase(),l=document.getElementById('language').value;let list=data.filter(s=>s.name.toLowerCase().includes(q)&&(!l||s.lang===l));document.getElementById('stories').innerHTML=list.map(card).join('');document.getElementById('premiumStories').innerHTML=data.filter(s=>s.type==='Premium').map(card).join('');}
+function showPage(id){['home','premium','plans','admin'].forEach(x=>document.getElementById(x).classList.add('hidden'));document.getElementById(id).classList.remove('hidden');document.getElementById('playerBox').classList.toggle('hidden',id==='admin'||id==='plans');if(id==='premium')render();}
+function listen(name,type){if(type==='Premium'){alert('यह Premium कहानी है। Membership और सुरक्षित भुगतान अभी सेटअप होना बाकी है।');return;}document.getElementById('playing').textContent='🎵 '+decodeURIComponent(name);let f=document.getElementById('audio').files[0];if(f){document.getElementById('player').src=URL.createObjectURL(f);}else{alert('इस कहानी की Audio अभी अपलोड नहीं हुई है।');}}
+function addStory(){let name=document.getElementById('title').value.trim(),audio=document.getElementById('audio').files[0];if(!name){alert('कहानी का नाम लिखें');return;}let s={name,lang:document.getElementById('lang').value,type:document.getElementById('access').value,episode:document.getElementById('episode').value||'Episode 1'};data.push(s);if(audio)s.audio=URL.createObjectURL(audio);render();alert('कहानी इस Demo में जोड़ दी गई। स्थायी रूप से सेव नहीं हुई है।');}
+render();
+</script></body></html>
